@@ -1,0 +1,74 @@
+# Secret: `k3s-apps/claude-code`
+
+**Terraform resource**:
+`aws_secretsmanager_secret.this["k3s-apps/claude-code"]`, defined in the root
+`main.tf` ([`secrets-manager`](https://github.com/KandlerLi/secrets-manager)). A new secret, not a migration
+([ADR 0038](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0038-claude-code-jobs-and-remote-control-on-k3s.md),
+Claude Code on k3s).
+
+**Consumed by** (planned, not built yet): the External Secrets Operator in
+the app's own namespace (its own `k3s-eso-<namespace>` role, ADR 0032),
+through [`k3s-apps`](https://github.com/KandlerLi/k3s-apps). Each key goes into its own Kubernetes
+Secret, so the Remote Control Deployment never receives the token.
+
+The Remote Control workload's full account login is **not** here: it is
+created inside the workload and listed in
+[`outside-secrets-manager.md`](../outside-secrets-manager.md).
+
+## Keys
+
+### `claude_code_oauth_token`
+Long-lived token from `claude setup-token`, read by the jobs CronJob as
+`CLAUDE_CODE_OAUTH_TOKEN`. **Inference-only**: it runs `claude -p`
+against Julian's subscription but cannot drive Remote Control or the
+account. Valid for about a year.
+
+**Set or rotate** on the laptop: run `claude setup-token`, then store the
+printed token with the snippet below (silent prompt, never an argument).
+Then force-sync the ExternalSecret so the next job run uses it. A token
+that has leaked: log out of that session in the claude.ai account
+settings, then rotate.
+
+### `nextcloud_app_password`
+App password of the dedicated non-admin Nextcloud account `claude-jobs`,
+read only by the sync containers (`nextcloudcmd` over WebDAV against
+`nextcloud-svc`). The `claude` containers never mount it.
+
+**Set or rotate**: mint it with `occ` in the Nextcloud Pod, never
+pre-provisioned (Nextcloud boundary), then store it with the snippet
+below, force-sync, and delete the old token with
+`occ user:auth-tokens:delete` once a sync has worked.
+
+```bash
+kubectl -n apps exec deploy/nextcloud -c nextcloud -- \
+  php occ user:auth-tokens:add --name "claude-jobs-$(date +%F)" -- claude-jobs
+```
+
+## Storing a value
+
+Merges one key into the group's JSON without printing the group or
+putting the value on a command line. `K` is the key name from above.
+
+```zsh
+K=claude_code_oauth_token   # or nextcloud_app_password
+umask 077; T=$(mktemp)
+read -rs "V?Value for $K (not shown): "; echo
+{ aws secretsmanager get-secret-value --region eu-central-1 \
+    --secret-id k3s-apps/claude-code --query SecretString --output text 2>/dev/null \
+  || echo '{}'; } \
+  | V="$V" jq --arg k "$K" '. + {($k): env.V}' > "$T"
+aws secretsmanager put-secret-value --region eu-central-1 \
+  --secret-id k3s-apps/claude-code --secret-string "file://$T" >/dev/null
+rm -f "$T"; unset V
+```
+
+Check without printing values:
+`aws secretsmanager get-secret-value --region eu-central-1 --secret-id k3s-apps/claude-code --query SecretString --output text | jq 'keys'`.
+
+After rotating, update `last_rotated` for the key in
+[`rotation-schedule.json`](../../rotation-schedule.json).
+
+## Automated rotation
+
+Not automated. `claude setup-token` needs an interactive browser login,
+and the app password needs `occ` in the Nextcloud Pod.
