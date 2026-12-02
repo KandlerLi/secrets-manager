@@ -25,6 +25,9 @@ not migrations.
   not migrated)
 - [k3s-apps/bulwark](k3s-apps/bulwark.md) — Bulwark webmail's own
   Authelia OIDC client secret (created, not migrated)
+- [k3s-apps/claude-code](k3s-apps/claude-code.md) — Claude Code's
+  setup-token and the `claude-jobs` Nextcloud app password (created,
+  not migrated, ADR 0038)
 - [k3s-apps/eurooffice](k3s-apps/eurooffice.md) — the JWT secret
   between Nextcloud and Euro-Office (created, not migrated)
 - [k3s-apps/nextcloud](k3s-apps/nextcloud.md) — Nextcloud-on-k3s'

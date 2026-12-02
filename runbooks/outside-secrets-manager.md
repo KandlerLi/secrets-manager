@@ -12,6 +12,10 @@ only, never by value or location.
 - **Memory + paper**: needed to reach `pass` itself (or to open the
   offline media), so it can't depend on `pass`. Kept in memory and on
   paper only.
+- **Workload volume**: created inside a workload by an interactive login
+  and never handled as a value by a person, so there is nothing to put
+  into Secrets Manager or `pass`. Revoked at the provider, renewed by
+  logging in again ([ADR 0038](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0038-claude-code-jobs-and-remote-control-on-k3s.md)).
 
 ## Rotation triggers
 
@@ -46,6 +50,7 @@ only, never by value or location.
 | GPG key | Key passphrase | Memory + paper | On suspicion | `gpg --change-passphrase`, then refresh the offline media |
 | Offline backup media | LUKS passphrase | Memory + paper | On suspicion | `cryptsetup luksChangeKey` on each medium |
 | Password manager | Master password | Memory + paper | On suspicion | In the password manager |
+| Claude Code Remote Control login | Full Claude account login (`claude auth login`), not inference-only | Workload volume: the Remote Control Deployment's PVC | On expiry, on suspicion | Log out the session in the claude.ai account settings or delete the PVC; log in again with `kubectl exec -it` (runbook with the app) |
 
 ## Offline recovery drill
 
