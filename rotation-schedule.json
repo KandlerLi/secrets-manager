@@ -210,6 +210,13 @@
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/home-infra/blocky.md",
       "last_rotated": "2026-10-27",
       "rotate_every_days": 365
+    },
+    {
+      "id": "k3s-apps/claude-code:claude_code_oauth_token",
+      "description": "Inference-only token from claude setup-token for the Claude Code jobs CronJob (ADR 0038). The platform expires it after about a year, so the interval leaves a month of margin. Mint a new one with claude setup-token, store it with the runbook snippet, log out the old session in the claude.ai account settings.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/k3s-apps/claude-code.md",
+      "last_rotated": "2026-12-02",
+      "rotate_every_days": 335
     }
   ]
 }
