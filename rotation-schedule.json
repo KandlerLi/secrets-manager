@@ -224,6 +224,13 @@
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/k3s-apps/claude-code.md",
       "last_rotated": "2026-12-02",
       "rotate_every_days": 180
+    },
+    {
+      "id": "pvc:claude-code-remote-login",
+      "description": "Claude account login of the Remote Control Pod, kept on its PVC (ADR 0038). Ends about four weeks after claude auth login, and renewing does not extend it; once expired, only the phone access fails. Log in again with the first command in KandlerLi/k3s-apps' argocd/claude-code/README.md, then set last_rotated.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
+      "last_rotated": "2026-12-03",
+      "rotate_every_days": 28
     }
   ]
 }
