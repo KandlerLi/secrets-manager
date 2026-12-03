@@ -217,6 +217,13 @@
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/k3s-apps/claude-code.md",
       "last_rotated": "2026-12-02",
       "rotate_every_days": 335
+    },
+    {
+      "id": "k3s-apps/claude-code:nextcloud_app_password",
+      "description": "Category E. App password of the non-admin claude-jobs Nextcloud account, read only by Claude Code's sync containers (ADR 0038). Minted with occ (no login password, so limited to WebDAV), stored through a pipe without being displayed; see the runbook.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/k3s-apps/claude-code.md",
+      "last_rotated": "2026-12-02",
+      "rotate_every_days": 180
     }
   ]
 }

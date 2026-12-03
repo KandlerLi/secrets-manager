@@ -35,14 +35,27 @@ read only by the sync containers (`nextcloudcmd` over WebDAV against
 `nextcloud-svc`). The `claude` containers never mount it.
 
 **Set or rotate**: mint it with `occ` in the Nextcloud Pod, never
-pre-provisioned (Nextcloud boundary), then store it with the snippet
-below, force-sync, and delete the old token with
-`occ user:auth-tokens:delete` once a sync has worked.
+pre-provisioned (Nextcloud boundary), and store it in the same pipe, so
+it is never displayed (zsh, with `aws login` done; first set 2026-12-02).
+Then force-sync, and delete the old token (`occ user:auth-tokens:list
+claude-jobs`, then `occ user:auth-tokens:delete claude-jobs <id>`) once
+a sync has worked. `occ` prints a warning line first; the token is the
+last line, 72 characters.
 
-```bash
-kubectl -n apps exec deploy/nextcloud -c nextcloud -- \
-  php occ user:auth-tokens:add --name "claude-jobs-$(date +%F)" -- claude-jobs
+```zsh
+V=$(kubectl -n apps exec deploy/nextcloud -c nextcloud -- php occ user:auth-tokens:add -n \
+      --name "claude-jobs-$(date +%F)" -- claude-jobs | grep -E '^[A-Za-z0-9-]{20,}$' | tail -1)
+[[ -n $V ]] && { aws secretsmanager get-secret-value --region eu-central-1 \
+    --secret-id k3s-apps/claude-code --query SecretString --output text 2>/dev/null || echo '{}'; } \
+  | V="$V" jq -c '. + {nextcloud_app_password: env.V}' \
+  | aws secretsmanager put-secret-value --region eu-central-1 \
+    --secret-id k3s-apps/claude-code --secret-string file:///dev/stdin >/dev/null
+unset V
 ```
+
+The account itself was created once with a login password generated
+inside the Pod and discarded:
+`kubectl -n apps exec deploy/nextcloud -c nextcloud -- sh -c 'OC_PASS=$(head -c 48 /dev/urandom | base64 | tr -d "\n") php occ user:add --password-from-env --display-name "Claude jobs" claude-jobs'`.
 
 ## Storing a value
 
