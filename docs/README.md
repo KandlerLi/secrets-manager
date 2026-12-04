@@ -295,6 +295,17 @@ and `jq` on PATH; the workflow provides both (its OIDC role, and an
 `apt-get install` of exactly what this one job needs). It never rotates
 anything itself.
 
+`scripts/sync-rotation-to-vikunja.sh` mirrors the schedule into the
+Vikunja project "Secret Rotation" (ADR 0039, trial): one task per entry,
+titled with its id, due at 09:00 Berlin time on the deadline, with a
+reminder 7 days before and the runbook link. `manage-rotation-schedule.sh`
+runs it after every edit; it uses the laptop's Vikunja token from `pass`
+(`vikunja/claude-laptop`), runs only on the laptop and never in CI. The
+JSON stays the source: the sync overwrites those tasks' fields, marks the
+task of a removed entry done, and a failed sync leaves the email as the
+safety net. Whether the email can go is part of Vikunja's trial
+evaluation (tracker #86).
+
 `rotation-schedule.md` is a generated, human-readable rendering of
 `rotation-schedule.json` for browsing on GitHub -- a Markdown table,
 sorted soonest-to-expire first, since GitHub renders `.json` as
