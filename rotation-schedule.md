@@ -3,7 +3,7 @@
 
 # Secret rotation schedule
 
-Generated 2026-12-04. Sorted soonest-due first -- compare "Next due" against today's own date to see what's overdue; this file has no schedule of its own, so a relative day-count here would go stale the moment time passes without a re-run (check-secret-rotation.yml is what actually watches this daily). Machine-readable source: [rotation-schedule.json](rotation-schedule.json). Full mechanism: [README.md](README.md)'s own Rotation section.
+Generated 2026-12-04. Sorted soonest-due first -- compare "Next due" against today's own date to see what's overdue; this file has no schedule of its own, so a relative day-count here would go stale the moment time passes without a re-run (the Vikunja project "Secret Rotation" is what reminds). Machine-readable source: [rotation-schedule.json](rotation-schedule.json). Full mechanism: [README.md](README.md)'s own Rotation section.
 
 | Next due | Secret | Last rotated | Description | Runbook |
 |---|---|---|---|---|

@@ -255,14 +255,13 @@ and automated-rotation feasibility:
 Actions workflow that lives in [`k3s-apps`](https://github.com/KandlerLi/k3s-apps), since bootstrap repos have
 no runner); everything else is manual-by-design.
 
-`rotation-schedule.json` (this repo's own root) plus
-`.github/workflows/check-secret-rotation.yml` close the private task list's
-"Manually-rotated Secrets Manager secrets have no rotation reminder" --
-a **reminder**, not automated rotation: a daily scheduled job emails
-`julian.kandler@outlook.com` once a listed secret is within 7 days of
-its recorded `last_rotated + rotate_every_days` deadline, via the
-already-verified `alerts@jkandler.de` SES identity ([`ses-relay`](https://github.com/KandlerLi/ses-relay)).
-Covers every real credential in this repo (tracked per-key, not
+`rotation-schedule.json` (this repo's own root) plus the Vikunja
+project "Secret Rotation" give a **reminder**, not automated rotation:
+each listed secret is a task due on its `last_rotated +
+rotate_every_days` deadline, with a reminder 7 days before (see
+`sync-rotation-to-vikunja.sh` below). Until 2026-12-04 a daily GitHub
+Actions job emailed the same reminder via SES; it went once Vikunja was
+adopted (ADR 0039). Covers every real credential in this repo (tracked per-key, not
 per-container, since a multi-key group like `home-infra/authelia`
 holds several keys with unrelated rotation history) except
 `blocky_postgres_password`, which already has real automated rotation
@@ -277,7 +276,7 @@ credential first, then update `last_rotated` in the same change; the
 file only ever reflects what's already true, it never drives rotation
 itself. Each entry carries its own `runbook_url` -- a direct link to
 its own `runbooks/<group>.md`, not one shared file -- so the
-reminder email points straight at the exact rotation procedure for
+Vikunja task points straight at the exact rotation procedure for
 that credential. The `authelia-oidc:*` pairs link the client's
 own README (e.g. Grafana/Nextcloud), which already documents
 the coordinated two-secret procedure and cross-references the matching
@@ -289,22 +288,17 @@ cataloged in [`runbooks/outside-secrets-manager.md`](../runbooks/outside-secrets
 The scheduled ones are in the same file with the id prefix `pass:`,
 next to `drill:offline-recovery` for the yearly offline restore drill.
 
-`scripts/check-secret-rotation.sh` does the check and sends the mail. It
-needs an AWS session with `ses:SendEmail` on the `jkandler.de` identity
-and `jq` on PATH; the workflow provides both (its OIDC role, and an
-`apt-get install` of exactly what this one job needs). It never rotates
-anything itself.
-
 `scripts/sync-rotation-to-vikunja.sh` mirrors the schedule into the
-Vikunja project "Secret Rotation" (ADR 0039, trial): one task per entry,
+Vikunja project "Secret Rotation" (ADR 0039): one task per entry,
 titled with its id, due at 09:00 Berlin time on the deadline, with a
 reminder 7 days before and the runbook link. `manage-rotation-schedule.sh`
 runs it after every edit; it uses the laptop's Vikunja token from `pass`
 (`vikunja/claude-laptop`), runs only on the laptop and never in CI. The
-JSON stays the source: the sync overwrites those tasks' fields, marks the
-task of a removed entry done, and a failed sync leaves the email as the
-safety net. Whether the email can go is part of Vikunja's trial
-evaluation (tracker #86).
+JSON stays the source: the sync overwrites those tasks' fields and marks
+the task of a removed entry done. Vikunja is the only reminder, so a
+failed sync fails `manage-rotation-schedule.sh`; re-run the sync until it
+passes. A change to the JSON that didn't go through the script (a PR
+edit) needs `scripts/sync-rotation-to-vikunja.sh` after the merge.
 
 `rotation-schedule.md` is a generated, human-readable rendering of
 `rotation-schedule.json` for browsing on GitHub -- a Markdown table,

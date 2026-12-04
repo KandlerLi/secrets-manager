@@ -86,8 +86,8 @@ done
   echo "Generated ${generated_on}. Sorted soonest-due first -- compare \"Next" \
     "due\" against today's own date to see what's overdue; this file has no" \
     "schedule of its own, so a relative day-count here would go stale the" \
-    "moment time passes without a re-run (check-secret-rotation.yml is what" \
-    "actually watches this daily). Machine-readable source:" \
+    "moment time passes without a re-run (the Vikunja project \"Secret" \
+    "Rotation\" is what reminds). Machine-readable source:" \
     "[rotation-schedule.json](rotation-schedule.json). Full mechanism:" \
     "[README.md](README.md)'s own Rotation section."
   echo
@@ -101,7 +101,7 @@ done
 
 echo "Wrote ${markdown_file}"
 
-# A failed sync doesn't fail the schedule edit: the daily email still watches it.
+# Vikunja is the only reminder: a failed sync fails the run, though the JSON edit above stays.
 echo "Syncing the Vikunja project \"Secret Rotation\"..."
 "$(dirname "$0")/sync-rotation-to-vikunja.sh" \
-  || echo "manage-rotation-schedule: Vikunja sync failed -- re-run scripts/sync-rotation-to-vikunja.sh later" >&2
+  || fail "Vikunja sync failed; ${schedule_file} is updated, re-run scripts/sync-rotation-to-vikunja.sh"
