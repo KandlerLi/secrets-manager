@@ -60,15 +60,16 @@ inside the Pod and discarded:
 ### `vikunja_token_remote`, `vikunja_token_jobs`
 
 Vikunja API tokens for Claude Code's tasks access (ADR 0038, Vikunja
-amendment), one per workload, made by Julian in Vikunja under Settings,
-API tokens. Scopes and expiry are listed in k3s-apps'
-`argocd/claude-code/README.md`; **never a delete scope**. Vikunja shows a
-token once: store it with the snippet below straight away
-(`K=vikunja_token_remote` or `K=vikunja_token_jobs`), then force-sync
-`claude-code-vikunja`; Reloader restarts the Remote Control Pod.
+amendment), one per workload. Their scopes are in k3s-apps'
+`scripts/vikunja-api-tokens.json`; **never a delete scope**.
 
-**Rotate** before the 90-day expiry: make the new token, store it, check
-that Claude still lists tasks, then delete the old token in Vikunja.
+**Set or rotate** before the 90-day expiry, from a k3s-apps checkout with
+`aws login` done: `scripts/rotate-vikunja-api-token.sh remote jobs`. It
+asks for the session token of Julian's Vikunja browser login (Vikunja's
+token endpoints refuse API tokens), creates each token, checks it, stores
+it without showing it, force-syncs `claude-code-vikunja` (Reloader
+restarts the Remote Control Pod) and deletes the old token. Then check
+that Claude still lists tasks.
 
 ## Storing a value
 
