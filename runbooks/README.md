@@ -36,6 +36,8 @@ not migrations.
   Authelia OIDC client secret (created, not migrated)
 - [k3s-apps/vaultwarden](k3s-apps/vaultwarden.md) — Vaultwarden's own
   Authelia OIDC client secret (created, not migrated)
+- [k3s-apps/vikunja](k3s-apps/vikunja.md) — Vikunja's own Authelia
+  OIDC client secret and signing secret (created, not migrated, ADR 0039)
 - [k3s-apps/stalwart](k3s-apps/stalwart.md) — the Stalwart
   management-API token [`k3s-apps`](https://github.com/KandlerLi/k3s-apps)' Terraform provider
   authenticates with (created, not migrated)
