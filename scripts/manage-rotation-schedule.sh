@@ -100,3 +100,8 @@ done
 } >"${markdown_file}"
 
 echo "Wrote ${markdown_file}"
+
+# A failed sync doesn't fail the schedule edit: the daily email still watches it.
+echo "Syncing the Vikunja project \"Secret Rotation\"..."
+"$(dirname "$0")/sync-rotation-to-vikunja.sh" \
+  || echo "manage-rotation-schedule: Vikunja sync failed -- re-run scripts/sync-rotation-to-vikunja.sh later" >&2
