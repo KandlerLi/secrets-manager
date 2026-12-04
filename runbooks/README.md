@@ -57,8 +57,8 @@ not migrations.
   retired, not migrated)
 - [home-infra/monitoring](home-infra/monitoring.md) — the SES SMTP
   identity (a derived, not chosen, password) and the ntfy topic
-- [home-infra/prometheus](home-infra/prometheus.md) — the k3s kubelet
-  scrape token and the GitHub runner exporter's read-only PAT
+- [home-infra/prometheus](home-infra/prometheus.md) — the GitHub runner
+  exporter's read-only PAT
   (Ansible-consumed, not Terraform; created, not migrated)
 - [renovate/github-app](renovate/github-app.md) — the GitHub App
   `renovate`'s workflow opens dependency update PRs with (created, not
