@@ -57,6 +57,19 @@ The account itself was created once with a login password generated
 inside the Pod and discarded:
 `kubectl -n apps exec deploy/nextcloud -c nextcloud -- sh -c 'OC_PASS=$(head -c 48 /dev/urandom | base64 | tr -d "\n") php occ user:add --password-from-env --display-name "Claude jobs" claude-jobs'`.
 
+### `vikunja_token_remote`, `vikunja_token_jobs`
+
+Vikunja API tokens for Claude Code's tasks access (ADR 0038, Vikunja
+amendment), one per workload, made by Julian in Vikunja under Settings,
+API tokens. Scopes and expiry are listed in k3s-apps'
+`argocd/claude-code/README.md`; **never a delete scope**. Vikunja shows a
+token once: store it with the snippet below straight away
+(`K=vikunja_token_remote` or `K=vikunja_token_jobs`), then force-sync
+`claude-code-vikunja`; Reloader restarts the Remote Control Pod.
+
+**Rotate** before the 90-day expiry: make the new token, store it, check
+that Claude still lists tasks, then delete the old token in Vikunja.
+
 ## Storing a value
 
 Merges one key into the group's JSON without printing the group or
