@@ -12,15 +12,11 @@ container -- a single `for_each` resource, not a per-secret module. Migrated her
 and Stalwart's SES relay (`stalwart-ses-smtp`, also through ESO, in
 `apps`) and Authelia's notifier (same SES identity, reused for
 password-reset emails rather than provisioning a second one;
-`authelia-config` in `auth`), all three through ESO since 2026-11-15. [`home-infra`](https://github.com/KandlerLi/home-infra)'s own
-Ansible (`ansible/playbooks/site.yml`'s `pre_tasks`) also reads all
-three keys directly, but — confirmed live 2026-09-11 while rotating
-this group for real — only to `ansible.builtin.assert` they're
-non-empty/non-placeholder; nothing templates them into a file any
-more (Alertmanager itself moved to k3s outright, Phase 2 of the
-`modules/monitoring` migration). Migrating the container needed a
-clean [`k3s-apps`](https://github.com/KandlerLi/k3s-apps) plan and the Ansible lookup itself working
-(confirmed both); a rotation doesn't need a `site.yml` re-run at all.
+`authelia-config` in `auth`), all three through ESO since 2026-11-15. [`home-infra`](https://github.com/KandlerLi/home-infra)'s Ansible
+(`ansible/playbooks/site.yml`'s `pre_tasks`) reads only
+`monitoring_ntfy_topic`, for the ntfy relay on the homeserver; it stopped
+reading the SES keys on 2026-12-04 (home-infra#193), since only k3s sends
+email. Rotating an SES key therefore needs no `site.yml` re-run.
 
 ## Keys
 
