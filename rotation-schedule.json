@@ -231,6 +231,27 @@
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
       "last_rotated": "2026-12-03",
       "rotate_every_days": 28
+    },
+    {
+      "id": "k3s-apps/claude-code:vikunja_token_remote",
+      "description": "Vikunja API token of Claude Code's Remote Control Pod (ADR 0038, Vikunja amendment): tasks read/create/update, projects read, MCP, no delete. Vikunja expires it after 90 days. Make a new one with the same scopes, store it, check tools/list, delete the old one.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/k3s-apps/claude-code.md",
+      "last_rotated": "2026-12-04",
+      "rotate_every_days": 90
+    },
+    {
+      "id": "k3s-apps/claude-code:vikunja_token_jobs",
+      "description": "Vikunja API token of Claude Code's jobs: tasks and projects read only, MCP. Vikunja expires it after 90 days; same procedure.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/k3s-apps/claude-code.md",
+      "last_rotated": "2026-12-04",
+      "rotate_every_days": 90
+    },
+    {
+      "id": "pass:vikunja/claude-laptop",
+      "description": "Vikunja API token of Claude Code on the laptop, kept in pass, read by ~/.local/bin/vikunja-mcp-headers. Same scopes as the remote token; Vikunja expires it after 90 days.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
+      "last_rotated": "2026-12-04",
+      "rotate_every_days": 90
     }
   ]
 }
