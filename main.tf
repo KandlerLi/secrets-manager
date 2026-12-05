@@ -29,16 +29,14 @@ locals {
     "home-infra/nextcloud-backup" = "Password of the homeserver's restic repository for Nextcloud's files (ADR 0033; consumed by KandlerLi/home-infra's Ansible only)"
     "home-infra/prometheus"       = "Tokens the homeserver's Prometheus and GitHub runner exporter read with (consumed by KandlerLi/home-infra's Ansible only)"
 
-    "k3s-apps/bulwark"         = "Bulwark webmail's own Authelia OIDC client secret (plaintext half of the pair)"
-    "k3s-apps/claude-code"     = "Claude Code's setup-token (inference-only), the claude-jobs Nextcloud app password and its Vikunja API tokens (ADR 0038)"
-    "k3s-apps/eurooffice"      = "JWT and secure-link secrets of Euro-Office on k3s (ADR 0034)"
-    "k3s-apps/ghcr-pull-token" = "Account-scoped GHCR pull token for sankey-export's image (and Renovate)"
-    "k3s-apps/nextcloud"       = "Nextcloud-on-k3s' own PostgreSQL password and initial admin password (ADR 0033)"
-    "k3s-apps/paperless"       = "Paperless-ngx's own Authelia OIDC client secret (plaintext half of the pair)"
-    "k3s-apps/sankey-export"   = "sankey_export CronJob's own Nextcloud app password"
-    "k3s-apps/stalwart"        = "Stalwart management-API token (admin API key) used by KandlerLi/k3s-apps' Terraform provider"
-    "k3s-apps/vaultwarden"     = "Vaultwarden's own Authelia OIDC client secret (plaintext half of the pair)"
-    "k3s-apps/vikunja"         = "Vikunja's own Authelia OIDC client secret (plaintext half of the pair) and its signing secret (ADR 0039)"
+    "k3s-apps/bulwark"     = "Bulwark webmail's own Authelia OIDC client secret (plaintext half of the pair)"
+    "k3s-apps/claude-code" = "Claude Code's setup-token (inference-only), the claude-jobs Nextcloud app password and its Vikunja API tokens (ADR 0038)"
+    "k3s-apps/eurooffice"  = "JWT and secure-link secrets of Euro-Office on k3s (ADR 0034)"
+    "k3s-apps/nextcloud"   = "Nextcloud-on-k3s' own PostgreSQL password and initial admin password (ADR 0033)"
+    "k3s-apps/paperless"   = "Paperless-ngx's own Authelia OIDC client secret (plaintext half of the pair)"
+    "k3s-apps/stalwart"    = "Stalwart management-API token (admin API key) used by KandlerLi/k3s-apps' Terraform provider"
+    "k3s-apps/vaultwarden" = "Vaultwarden's own Authelia OIDC client secret (plaintext half of the pair)"
+    "k3s-apps/vikunja"     = "Vikunja's own Authelia OIDC client secret (plaintext half of the pair) and its signing secret (ADR 0039)"
 
     "renovate/github-app" = "GitHub App credentials KandlerLi/renovate's scheduled workflow opens dependency update PRs with"
   }
@@ -59,15 +57,6 @@ resource "aws_secretsmanager_secret" "this" {
 }
 
 # State-address remaps from past refactors: see README, "Collapsing the per-secret modules".
-moved {
-  from = aws_secretsmanager_secret.k3s_apps_sankey_export
-  to   = module.k3s_apps_sankey_export.aws_secretsmanager_secret.this
-}
-
-moved {
-  from = module.k3s_apps_sankey_export.aws_secretsmanager_secret.this
-  to   = aws_secretsmanager_secret.this["k3s-apps/sankey-export"]
-}
 moved {
   from = module.k3s_apps_bulwark.aws_secretsmanager_secret.this
   to   = aws_secretsmanager_secret.this["k3s-apps/bulwark"]
@@ -103,10 +92,6 @@ moved {
 moved {
   from = module.home_infra_blocky.aws_secretsmanager_secret.this
   to   = aws_secretsmanager_secret.this["home-infra/blocky"]
-}
-moved {
-  from = module.k3s_apps_ghcr_pull_token.aws_secretsmanager_secret.this
-  to   = aws_secretsmanager_secret.this["k3s-apps/ghcr-pull-token"]
 }
 moved {
   from = module.home_infra_authelia.aws_secretsmanager_secret.this

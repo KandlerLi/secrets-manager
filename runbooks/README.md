@@ -18,11 +18,6 @@ Most of these were migrated in one group at a time out of
 `removed`/`import` handoff procedure); a few are genuinely new secrets,
 not migrations.
 
-- [k3s-apps/sankey-export](k3s-apps/sankey-export.md) — the
-  sankey-export CronJob's Nextcloud app password
-- [k3s-apps/ghcr-pull-token](k3s-apps/ghcr-pull-token.md) — the
-  account-scoped GHCR pull token for sankey-export's image (created,
-  not migrated)
 - [k3s-apps/bulwark](k3s-apps/bulwark.md) — Bulwark webmail's own
   Authelia OIDC client secret (created, not migrated)
 - [k3s-apps/claude-code](k3s-apps/claude-code.md) — Claude Code's
