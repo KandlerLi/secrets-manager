@@ -50,6 +50,7 @@ only, never by value or location.
 | GPG key | Key passphrase | Memory + paper | On suspicion | `gpg --change-passphrase`, then refresh the offline media |
 | Offline backup media | LUKS passphrase | Memory + paper | On suspicion | `cryptsetup luksChangeKey` on each medium |
 | Password manager | Master password | Memory + paper | On suspicion | In the password manager |
+| Laptop restic repository | restic repository password (backup of `pass`, GPG and SSH, so it can't depend on them) | Paper, plus a `0400` file on the laptop for the unattended timer | On suspicion | `laptop-restic key add`, update the file and the paper copies, then `laptop-restic key remove <old id>` (dotfiles README, Backup) |
 | `vikunja/claude-laptop` | Vikunja API token for Claude Code on the laptop (ADR 0038) and the rotation sync (`scripts/sync-rotation-to-vikunja.sh`), no delete scope | `pass` | Scheduled, 90 days | k3s-apps' `scripts/rotate-vikunja-api-token.sh laptop` (replaces the `pass` entry and the old token), then `/mcp` reconnect in Claude Code |
 | Claude Code Remote Control login | Full Claude account login (`claude auth login`), not inference-only | Workload volume: the Remote Control Deployment's PVC | Scheduled, 28 days (`pvc:claude-code-remote-login`), on suspicion | Log out the session in the claude.ai account settings or delete the PVC; log in again with `kubectl exec -it` ([k3s-apps' `argocd/claude-code/README.md`](https://github.com/KandlerLi/k3s-apps/blob/main/argocd/claude-code/README.md)) |
 
