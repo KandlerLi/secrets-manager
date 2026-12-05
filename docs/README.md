@@ -288,8 +288,8 @@ next to `drill:offline-recovery` for the yearly offline restore drill.
 Vikunja project "Secret Rotation" (ADR 0039): one task per entry,
 titled with its id, due at 09:00 Berlin time on the deadline, with a
 reminder 7 days before and the runbook link. `manage-rotation-schedule.sh`
-runs it after every edit; it uses the laptop's Vikunja token from `pass`
-(`vikunja/claude-laptop`), runs only on the laptop and never in CI. The
+runs it after every edit; it uses the laptop's Vikunja token from
+`claude-pass` (`vikunja/claude-laptop`), runs only on the laptop and never in CI. The
 JSON stays the source: the sync overwrites those tasks' fields and marks
 the task of a removed entry done. Vikunja is the only reminder, so a
 failed sync fails `manage-rotation-schedule.sh`; re-run the sync until it

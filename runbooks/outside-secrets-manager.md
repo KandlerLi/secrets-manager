@@ -9,6 +9,12 @@ only, never by value or location.
 
 - **`pass`**: the operator's GPG-encrypted password store, mirrored to
   LUKS-encrypted offline media. Entry names below are `pass` paths.
+- **`claude-pass`**: a separate password store on the laptop for Claude
+  Code's own tokens only, encrypted to a passphrase-less key of its own
+  (`~/.gnupg-claude`), so Claude Code unlocks it without the operator's
+  passphrase. Encryption here guards only copies of the store without
+  that key; the tokens in it are narrowly scoped, and Claude Code can use
+  them anyway. Backed up with `pass`. Entry names are `claude-pass` paths.
 - **Memory + paper**: needed to reach `pass` itself (or to open the
   offline media), so it can't depend on `pass`. Kept in memory and on
   paper only.
@@ -51,7 +57,8 @@ only, never by value or location.
 | Offline backup media | LUKS passphrase | Memory + paper | On suspicion | `cryptsetup luksChangeKey` on each medium |
 | Password manager | Master password | Memory + paper | On suspicion | In the password manager |
 | Laptop restic repository | restic repository password (backup of `pass`, GPG and SSH, so it can't depend on them) | Paper, plus a `0400` file on the laptop for the unattended timer | On suspicion | `laptop-restic key add`, update the file and the paper copies, then `laptop-restic key remove <old id>` (dotfiles README, Backup) |
-| `vikunja/claude-laptop` | Vikunja API token for Claude Code on the laptop (ADR 0038) and the rotation sync (`scripts/sync-rotation-to-vikunja.sh`), no delete scope | `pass` | Scheduled, 90 days | k3s-apps' `scripts/rotate-vikunja-api-token.sh laptop` (replaces the `pass` entry and the old token), then `/mcp` reconnect in Claude Code |
+| `vikunja/claude-laptop` | Vikunja API token for Claude Code on the laptop (ADR 0038) and the rotation sync (`scripts/sync-rotation-to-vikunja.sh`), no delete scope | `claude-pass` | Scheduled, 90 days | k3s-apps' `scripts/rotate-vikunja-api-token.sh laptop` (replaces the `claude-pass` entry and the old token), then `/mcp` reconnect in Claude Code |
+| `tickbook/claude-laptop` | tickbook API token for Claude Code on the laptop (ADR 0040), per-user scopes, no delete or settings tools | `claude-pass` | Scheduled, 90 days | Regenerate in tickbook's settings with a 90-day expiry, `claude-pass insert -f tickbook/claude-laptop`, then `/mcp` reconnect in Claude Code |
 | Claude Code Remote Control login | Full Claude account login (`claude auth login`), not inference-only | Workload volume: the Remote Control Deployment's PVC | Scheduled, 28 days (`pvc:claude-code-remote-login`), on suspicion | Log out the session in the claude.ai account settings or delete the PVC; log in again with `kubectl exec -it` ([k3s-apps' `argocd/claude-code/README.md`](https://github.com/KandlerLi/k3s-apps/blob/main/argocd/claude-code/README.md)) |
 
 ## Offline recovery drill

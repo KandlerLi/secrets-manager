@@ -24,13 +24,13 @@ elif [ -n "${1:-}" ]; then
   fail "unknown argument '${1}' (only --dry-run is supported)"
 fi
 
-for cmd in curl jq pass; do
+for cmd in curl jq claude-pass; do
   command -v "${cmd}" >/dev/null || fail "${cmd} not found"
 done
 [ -f "${schedule_file}" ] || fail "${schedule_file} not found (run from the repo root)"
 
-token="$(pass show "${pass_entry}" 2>/dev/null | head -n1)" || true
-[ -n "${token}" ] || fail "no Vikunja token in pass ${pass_entry}"
+token="$(claude-pass show "${pass_entry}" 2>/dev/null | head -n1)" || true
+[ -n "${token}" ] || fail "no Vikunja token in claude-pass ${pass_entry}"
 
 # Headers go through a file descriptor, so the token stays out of the process list.
 vk() {
