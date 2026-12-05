@@ -159,14 +159,14 @@
       "id": "pass:aws/repo-infra-local",
       "description": "IAM access key pair of the scripted repo-infra-local identity, kept in pass (it is what reaches AWS, so it can't live in Secrets Manager). Terraform-managed in KandlerLi/terraform-state: rotate with terraform apply -replace. last_rotated is the key's creation date per git.",
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
-      "last_rotated": "2026-09-07",
+      "last_rotated": "2026-12-05",
       "rotate_every_days": 90
     },
     {
       "id": "pass:aws/k3s-bootstrap-local",
       "description": "IAM access key pair of the scripted k3s-bootstrap-local identity, kept in pass. Terraform-managed in KandlerLi/terraform-state: rotate with terraform apply -replace. last_rotated is the key's creation date per git.",
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
-      "last_rotated": "2026-09-07",
+      "last_rotated": "2026-12-05",
       "rotate_every_days": 90
     },
     {
