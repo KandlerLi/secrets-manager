@@ -184,7 +184,7 @@ Terraform drops the resource from state with no delete API call. Never write
 
 | Secret | Migrated | Notes |
 |---|---|---|
-| `k3s-apps/sankey-export` | **yes (2026-09-10, pilot)** | value also rotated end-to-end via [`k3s-apps/scripts/rotate-sankey-export-app-password.sh`](https://github.com/KandlerLi/k3s-apps/blob/main/scripts/rotate-sankey-export-app-password.sh) |
+| `k3s-apps/sankey-export` | **yes (2026-09-10, pilot)** | retired 2026-12 with sankey-export (HI-93) |
 | `home-infra/grafana` | **yes (2026-09-10)** | `monitoring_grafana_admin_password` retired in the same pass (dead — Grafana native login disabled); only the OIDC client secret remains |
 | `home-infra/ingress` | **yes (2026-09-11)** | `shared_ingress_auth_password(_hash)` retired in the same pass, not migrated — see that group's README |
 | `home-infra/monitoring` | **yes (2026-09-11)** | dual consumer — Terraform (`k3s-apps`) and Ansible plan/lookup both verified clean |
@@ -194,9 +194,9 @@ Terraform drops the resource from state with no delete API call. Never write
 | `home-infra/blocky` | **yes (2026-09-12)** | + rotation automation (increment 2, lives in [`k3s-apps`](https://github.com/KandlerLi/k3s-apps)) |
 | `home-infra/authelia` | **yes (2026-09-12)** | last group — 9 keys, highest blast radius |
 
-`k3s-apps/ghcr-pull-token` isn't in this table — it's a genuinely new
-secret, not a migration (split out of the since-retired
-`home-infra/home-agent` 2026-09-12; see `runbooks/k3s-apps/ghcr-pull-token.md`).
+`k3s-apps/ghcr-pull-token`, a GHCR pull token created 2026-09-12 (not a
+migration), was retired with sankey-export in 2026-12 (HI-93): the
+remaining own images are public.
 
 `dyndns/fritzbox` didn't come from `[`terraform-state`](https://github.com/KandlerLi/terraform-state)/
 secrets_manager.tf` at all — it was created directly in [`dyndns`](https://github.com/KandlerLi/dyndns)
@@ -266,12 +266,8 @@ per-container, since a multi-key group like `home-infra/authelia`
 holds several keys with unrelated rotation history) except
 `blocky_postgres_password`, which already has real automated rotation
 ([`k3s-apps`](https://github.com/KandlerLi/k3s-apps)' `rotate-blocky-postgres.yml`) that this
-manually-maintained file would never stay in sync with. Only
-`k3s-apps/ghcr-pull-token` has a real platform-enforced deadline
-(GitHub's own 90-day classic-PAT expiry -- see
-[`home-infra-docs`](https://github.com/KandlerLi/home-infra-docs)' own `decisions.md` entry on why that
-has to stay a classic PAT); every other entry's interval is a
-self-imposed hygiene choice, not a hard deadline -- rotate the real
+manually-maintained file would never stay in sync with. Every entry's
+interval is a self-imposed hygiene choice, not a hard deadline -- rotate the real
 credential first, then update `last_rotated` in the same change; the
 file only ever reflects what's already true, it never drives rotation
 itself. Each entry carries its own `runbook_url` -- a direct link to
