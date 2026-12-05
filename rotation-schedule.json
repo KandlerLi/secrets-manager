@@ -227,9 +227,16 @@
     },
     {
       "id": "pass:vikunja/claude-laptop",
-      "description": "Vikunja API token of Claude Code on the laptop, kept in pass, read by ~/.local/bin/vikunja-mcp-headers and scripts/sync-rotation-to-vikunja.sh. Mirrors the tracker: tasks, labels, Kanban buckets, no delete. Vikunja expires it after 90 days. Rotate with KandlerLi/k3s-apps' scripts/rotate-vikunja-api-token.sh laptop.",
+      "description": "Vikunja API token of Claude Code on the laptop, kept in claude-pass (the laptop's separate store for Claude Code, passphrase-less key), read by ~/.local/bin/claude-mcp-headers and scripts/sync-rotation-to-vikunja.sh. Mirrors the tracker: tasks, labels, Kanban buckets, no delete. Vikunja expires it after 90 days. Rotate with KandlerLi/k3s-apps' scripts/rotate-vikunja-api-token.sh laptop.",
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
       "last_rotated": "2026-12-04",
+      "rotate_every_days": 90
+    },
+    {
+      "id": "pass:tickbook/claude-laptop",
+      "description": "tickbook API token of Claude Code on the laptop, kept in claude-pass, read by ~/.local/bin/claude-mcp-headers. Scoped per user, no delete or settings tools (ADR 0040). Regenerate it in tickbook's settings with a 90-day expiry, store it with claude-pass insert -f tickbook/claude-laptop, then set last_rotated. last_rotated is a tracking-start date, not a real rotation.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
+      "last_rotated": "2026-12-05",
       "rotate_every_days": 90
     }
   ]
