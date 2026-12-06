@@ -227,7 +227,7 @@
     },
     {
       "id": "k3s-apps/claude-code:immo_app_password",
-      "description": "App password of the Stalwart account immo, read only by the property search job's fetch and send containers (ADR 0038, property search amendment), never by its claude container. Opens the mailbox that holds portal alerts and can send as immo@jkandler.de. Create a new one in Stalwart (brief switch to the internal directory, Stalwart runbook), store it with the runbook snippet, delete the old one.",
+      "description": "App password of the Stalwart account immo, read only by the property search job's fetch and send containers (ADR 0038, property search amendment), never by its claude container. Opens the mailbox that holds portal alerts and can send as immo@jkandler.de. Replace it through Stalwart's management API with the admin API key (runbook block: destroys the old one, stores the new one without showing it).",
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/k3s-apps/claude-code.md",
       "last_rotated": "2026-12-06",
       "rotate_every_days": 365

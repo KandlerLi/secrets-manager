@@ -79,9 +79,33 @@ The property search job (ADR 0038, property search amendment; k3s-apps'
 
 - `immo_app_password`: app password of the Stalwart account `immo`
   (`immo@jkandler.de`), mounted only in the `fetch` and `send` containers.
-  **Set or rotate**: create it in Stalwart's `/account` as `immo` (needs the
-  brief switch to the internal directory, Stalwart runbook), store it with the
-  snippet below, force-sync, delete the old one after a run has worked.
+  **Set or rotate** (first set 2026-12-06): with `aws login` done and the
+  Stalwart admin API key, the block below destroys the old app password and
+  creates a new one through the management API, no switch to the internal
+  directory. Stalwart returns the secret once; it goes straight into this
+  group. The account's id is `d`; `x:AppPassword/get` with `accountId` `d`
+  lists the existing ids. Then force-sync and run the job once.
+
+  ```zsh
+  OLD=b   # the app password id to replace, from x:AppPassword/get
+  if aws sts get-caller-identity >/dev/null 2>&1; then
+    kubectl -n apps port-forward svc/stalwart-internal 18083:8080 >/dev/null 2>&1 & PF=$!; sleep 3
+    K=$(pass show mail/admin/api | head -1)
+    R=$(curl -sS -X POST http://127.0.0.1:18083/jmap/ \
+      -H @<(printf 'Authorization: Bearer %s\nContent-Type: application/json\n' "$K") \
+      -d '{"using":["urn:ietf:params:jmap:core","urn:stalwart:jmap"],"methodCalls":[
+        ["x:AppPassword/set",{"accountId":"d","destroy":["'"$OLD"'"]},"x"],
+        ["x:AppPassword/set",{"accountId":"d","create":{"p":{"description":"claude-code-immo","permissions":{"@type":"Inherit"},"allowedIps":{}}}},"c"]]}')
+    unset K; kill $PF
+    S=$(printf '%s' "$R" | jq -r '[.. | objects | .secret? // empty | strings] | first // empty')
+    [[ -n $S ]] && aws secretsmanager get-secret-value --region eu-central-1 \
+        --secret-id k3s-apps/claude-code --query SecretString --output text \
+      | S="$S" jq -c '. + {immo_app_password: env.S}' \
+      | aws secretsmanager put-secret-value --region eu-central-1 \
+        --secret-id k3s-apps/claude-code --secret-string file:///dev/stdin >/dev/null && echo stored
+    unset R S
+  fi
+  ```
 - `immo_criteria`: the search criteria as free text, mounted only in the
   `claude` container. Private, so not in the public k3s-apps repo. Change it
   whenever the search changes (snippet for a file below); not rotated.
