@@ -30,7 +30,7 @@ locals {
     "home-infra/prometheus"       = "Tokens the homeserver's Prometheus and GitHub runner exporter read with (consumed by KandlerLi/home-infra's Ansible only)"
 
     "k3s-apps/bulwark"     = "Bulwark webmail's own Authelia OIDC client secret (plaintext half of the pair)"
-    "k3s-apps/claude-code" = "Claude Code's setup-token (inference-only), the claude-jobs Nextcloud app password and its Vikunja API tokens (ADR 0038)"
+    "k3s-apps/claude-code" = "Claude Code's setup-token (inference-only), the claude-jobs Nextcloud app password, its Vikunja API tokens and the property search job's mailbox password, criteria and recipient (ADR 0038)"
     "k3s-apps/eurooffice"  = "JWT and secure-link secrets of Euro-Office on k3s (ADR 0034)"
     "k3s-apps/nextcloud"   = "Nextcloud-on-k3s' own PostgreSQL password and initial admin password (ADR 0033)"
     "k3s-apps/paperless"   = "Paperless-ngx's own Authelia OIDC client secret (plaintext half of the pair)"

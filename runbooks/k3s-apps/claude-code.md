@@ -71,6 +71,36 @@ it without showing it, force-syncs `claude-code-vikunja` (Reloader
 restarts the Remote Control Pod) and deletes the old token. Then check
 that Claude still lists tasks.
 
+### `immo_app_password`, `immo_criteria`, `immo_recipient`
+
+The property search job (ADR 0038, property search amendment; k3s-apps'
+`argocd/claude-code/README.md`), all three in the ExternalSecret
+`claude-code-immo`.
+
+- `immo_app_password`: app password of the Stalwart account `immo`
+  (`immo@jkandler.de`), mounted only in the `fetch` and `send` containers.
+  **Set or rotate**: create it in Stalwart's `/account` as `immo` (needs the
+  brief switch to the internal directory, Stalwart runbook), store it with the
+  snippet below, force-sync, delete the old one after a run has worked.
+- `immo_criteria`: the search criteria as free text, mounted only in the
+  `claude` container. Private, so not in the public k3s-apps repo. Change it
+  whenever the search changes (snippet for a file below); not rotated.
+- `immo_recipient`: the address the digest goes to. Not rotated.
+
+A multi-line value such as the criteria, from a file you wrote:
+
+```zsh
+F=~/immo-criteria.txt
+{ aws secretsmanager get-secret-value --region eu-central-1 \
+    --secret-id k3s-apps/claude-code --query SecretString --output text 2>/dev/null || echo '{}'; } \
+  | jq --rawfile v "$F" '. + {immo_criteria: $v}' \
+  | aws secretsmanager put-secret-value --region eu-central-1 \
+    --secret-id k3s-apps/claude-code --secret-string file:///dev/stdin >/dev/null
+```
+
+Force-sync after a change:
+`kubectl -n claude-code annotate externalsecret claude-code-immo force-sync=$(date +%s) --overwrite`.
+
 ## Storing a value
 
 Merges one key into the group's JSON without printing the group or
