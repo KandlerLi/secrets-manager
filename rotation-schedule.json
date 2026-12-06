@@ -245,6 +245,13 @@
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
       "last_rotated": "2026-12-05",
       "rotate_every_days": 90
+    },
+    {
+      "id": "pass:vikunja/pass-sticks",
+      "description": "Vikunja API token of the laptop's pass-sticks (dotfiles): the pass post-commit hook opens, updates and closes the task 'Refresh the offline backup media' in Home-Infra. Tasks only (create, read, update), no delete. Kept in a 0400 file on the laptop. Vikunja expires it after 90 days. Rotate with KandlerLi/k3s-apps' scripts/rotate-vikunja-api-token.sh sticks.",
+      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/outside-secrets-manager.md",
+      "last_rotated": "2026-12-06",
+      "rotate_every_days": 90
     }
   ]
 }
