@@ -80,6 +80,17 @@ Update the password manager entry *before* rotating this value, not
 after — there's no way to recover the plaintext once only the hash
 exists.
 
+### `authelia_test_password`, `authelia_test_password_hash`
+The Authelia user `test` (HI-111, ADR 0042), for checking per-app
+access live with a user outside `admins`: the random plaintext and its
+Argon2id hash. Unlike Julian's own password, the plaintext stays here,
+because nobody needs to remember it. Read it at sign-in:
+```bash
+aws secretsmanager get-secret-value --secret-id home-infra/authelia \
+  --query SecretString --output text | jq -r .authelia_test_password
+```
+Temporary: when the test user goes, both keys go with it. No rotation entry.
+
 ### `authelia_oidc_hmac_secret`
 Signing secret for Authelia's own OIDC provider (config's
 `identity_providers.oidc.hmac_secret`) — pure random noise. Generate
