@@ -114,7 +114,8 @@ The task digest job (ADR 0038, task digest amendment; k3s-apps'
 
 **Create the account** (once) with the Stalwart admin API key through the
 management API, no switch to the internal directory. `b` is the domain id of
-`jkandler.de`; the answer names the new account's id.
+`jkandler.de`; the answer names the new account's id. Created 2026-12-08
+as id `f`.
 
 ```zsh
 kubectl -n apps port-forward svc/stalwart-internal 18083:8080 >/dev/null 2>&1 & PF=$!; sleep 3
@@ -138,7 +139,7 @@ the existing ids. Then force-sync and run the job once
 (`kubectl -n claude-code create job tasks-test --from=cronjob/claude-code-tasks`).
 
 ```zsh
-ACC=<account id>; OLD=
+ACC=f; OLD=   # app password in use since 2026-12-08: b
 if aws sts get-caller-identity >/dev/null 2>&1; then
   D=$([[ -n $OLD ]] && printf '["x:AppPassword/set",{"accountId":"%s","destroy":["%s"]},"x"],' "$ACC" "$OLD")
   kubectl -n apps port-forward svc/stalwart-internal 18083:8080 >/dev/null 2>&1 & PF=$!; sleep 3
