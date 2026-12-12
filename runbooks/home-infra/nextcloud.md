@@ -11,7 +11,7 @@ container -- a single `for_each` resource, not a per-secret module. Migrated her
 `argocd/nextcloud/externalsecret.yaml`, which builds `nextcloud-env`.
 Nextcloud runs in k3s since the ADR 0033 cutover; its start hook
 registers the `Authelia` provider with this value
-(`occ user_oidc:provider`). The only consumer: [`home-infra`](https://github.com/KandlerLi/home-infra)'s Ansible
+(`occ user_oidc:provider`). It is the only consumer: [`home-infra`](https://github.com/KandlerLi/home-infra)'s Ansible
 stopped reading it when the `nextcloud_aio` role was removed
 (KandlerLi/home-infra#207).
 
