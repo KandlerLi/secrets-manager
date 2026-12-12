@@ -46,6 +46,9 @@ only, never by value or location.
 | `mail/julian/app` | Mail client app password | `pass` | Scheduled, 365 days | Mint a new app password in Stalwart, update the client, revoke the old one |
 | `docs/api` | Paperless API token | `pass` | On suspicion | Paperless profile page, regenerate token |
 | `github/recovery-codes` | Account recovery codes | `pass` | After use, or on suspicion | Regenerate in GitHub settings |
+| `npm/recovery-codes` | npm account recovery codes (the account owns the `@dockpost` scope; sign-in is a passkey in the password manager) | `pass` | After use, or on suspicion | Regenerate in the npm account settings |
+| `dockpost/updater.key` | Dockpost's updater signing key (minisign, no passphrase); installed copies trust only its public key | `pass`, plus a `0600` file on the laptop and the `TAURI_SIGNING_PRIVATE_KEY` Actions secret of `dockpost/dockpost` | On suspicion | "A lost or leaked key" in `dockpost/dockpost`'s `docs/updates.md` |
+| `dockpost/author.key` | Signing key of the first-party Dockpost add-ons (`org.dockpost.*`) in the add-on registry (no passphrase) | `pass`, plus a `0600` file on the laptop | On suspicion | "For maintainers" in `dockpost/dockpost`'s `registry/README.md` (new key by pull request; a stolen one goes into `revokedKeys`) |
 | `ssh/id_ed25519` | SSH private key passphrase | `pass` | On suspicion | `ssh-keygen -p` |
 | `hosts/*/sudo` | Host sudo password | `pass` | On suspicion | `passwd` on the host |
 | `network/fritzbox/admin` | Router admin login | `pass` | On suspicion | FRITZ!Box UI |
