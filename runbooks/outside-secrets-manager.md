@@ -44,8 +44,6 @@ only, never by value or location.
 | `mail/admin/api` | Stalwart API key (`emergency`), full admin | `pass` | Scheduled, 180 days | [Stalwart API keys](#stalwart-emergency-api-key) |
 | `mail/admin/*` (other) | Stalwart admin account login | `pass` | On suspicion | Stalwart admin UI or API |
 | `mail/julian/app` | Mail client app password | `pass` | Scheduled, 365 days | Mint a new app password in Stalwart, update the client, revoke the old one |
-| `nc/backup` | Nextcloud AIO Borg repository passphrase | `pass` | On suspicion | Nextcloud AIO interface; take a fresh backup afterwards |
-| `nc/passphrase` | Nextcloud AIO interface login | `pass` | On suspicion | Nextcloud AIO interface |
 | `docs/api` | Paperless API token | `pass` | On suspicion | Paperless profile page, regenerate token |
 | `github/recovery-codes` | Account recovery codes | `pass` | After use, or on suspicion | Regenerate in GitHub settings |
 | `ssh/id_ed25519` | SSH private key passphrase | `pass` | On suspicion | `ssh-keygen -p` |
