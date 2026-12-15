@@ -17,7 +17,9 @@ only, never by value or location.
   them anyway. Backed up with `pass`. Entry names are `claude-pass` paths.
 - **Memory + paper**: needed to reach `pass` itself (or to open the
   offline media), so it can't depend on `pass`. Kept in memory and on
-  paper only.
+  paper only, except the offline media's passphrase, which also has a
+  convenience copy in `pass`
+  ([ADR 0030](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0030-credentials-outside-secrets-manager.md), amendment).
 - **Workload volume**: created inside a workload by an interactive login
   and never handled as a value by a person, so there is nothing to put
   into Secrets Manager or `pass`. Revoked at the provider, renewed by
@@ -55,7 +57,7 @@ only, never by value or location.
 | Laptop disk encryption | LUKS passphrase | Memory + paper | On suspicion | `cryptsetup luksAddKey`, test a boot, then `luksKillSlot` the old slot |
 | Laptop login | Account password | Memory + paper | On suspicion | `passwd` |
 | GPG key | Key passphrase | Memory + paper | On suspicion | `gpg --change-passphrase`, then refresh the offline media |
-| Offline backup media | LUKS passphrase | Memory + paper | On suspicion | `cryptsetup luksChangeKey` on each medium |
+| Offline backup media | LUKS passphrase | Memory + paper, plus a copy in `pass` (`hosts/usb-sticks/luks`) | On suspicion | `cryptsetup luksChangeKey` on each medium, update the paper copies and the `pass` entry, then refresh the media |
 | Password manager | Master password | Memory + paper | On suspicion | In the password manager |
 | Laptop restic repository | restic repository password (backup of `pass`, GPG and SSH, so it can't depend on them) | Paper, plus a `0400` file on the laptop for the unattended timer | On suspicion | `laptop-restic key add`, update the file and the paper copies, then `laptop-restic key remove <old id>` (dotfiles README, Backup) |
 | `vikunja/claude-laptop` | Vikunja API token for Claude Code on the laptop (ADR 0038) and the rotation sync (`scripts/sync-rotation-to-vikunja.sh`), no delete scope | `claude-pass` | Scheduled, 90 days | k3s-apps' `scripts/rotate-vikunja-api-token.sh laptop` (replaces the `claude-pass` entry and the old token), then `/mcp` reconnect in Claude Code |
