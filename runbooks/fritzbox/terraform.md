@@ -8,7 +8,7 @@ in the root `main.tf`, container only; the value is set out-of-band with
 whose `terraform-provider-fritzbox` reads `FRITZBOX_USERNAME` /
 `FRITZBOX_PASSWORD`. Its README fetches the password from here, one key at
 a time, into the environment of the shell running `terraform`. `julian`
-reads it via `bootstrap/terraform-state`'s `operator.tf`.
+reads it via `KandlerLi/terraform-state`'s `operator.tf`.
 
 ## Keys
 

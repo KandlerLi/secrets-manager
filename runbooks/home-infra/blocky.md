@@ -25,10 +25,10 @@ the sidecar trusts; the password guards only network access, i.e.
 Grafana's.
 
 **Rotation**: yearly or on suspicion, by hand from the laptop with
-`aws login` done:
+`aws login` done, in a [`KandlerLi/k3s-apps`](https://github.com/KandlerLi/k3s-apps) checkout:
 
 ```bash
-cd ~/projects/infra/k3s-apps && git checkout main && git pull && scripts/rotate-blocky-postgres-password.sh
+git checkout main && git pull && scripts/rotate-blocky-postgres-password.sh
 ```
 
 It ALTERs the role through `kubectl exec` into the Postgres sidecar
