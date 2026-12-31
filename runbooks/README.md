@@ -55,10 +55,6 @@ not migrations.
 - [renovate/github-app](renovate/github-app.md) — the GitHub App
   `renovate`'s workflow opens dependency update PRs with (created, not
   migrated)
-- [home-infra/github-runner](home-infra/github-runner.md) — the
-  shared GitHub Actions runner's GitHub App credentials (switched from
-  a PAT 2026-09-16), read by the `k3s-bootstrap-local` scripted
-  identity
 - [home-infra/blocky](home-infra/blocky.md) — Blocky's own Postgres
   password
 - [dyndns/fritzbox](dyndns/fritzbox.md) — the FRITZ!Box router's own
