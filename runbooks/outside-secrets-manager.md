@@ -20,10 +20,10 @@ only, never by value or location.
   paper only, except the offline media's passphrase, which also has a
   convenience copy in `pass`
   ([ADR 0030](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0030-credentials-outside-secrets-manager.md), amendment).
-- **Workload volume**: created inside a workload by an interactive login
-  and never handled as a value by a person, so there is nothing to put
-  into Secrets Manager or `pass`. Revoked at the provider, renewed by
-  logging in again ([ADR 0038](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0038-claude-code-jobs-and-remote-control-on-k3s.md)).
+- **Workload volume**: created inside a workload, by an interactive login
+  or by a vendor's service, and never handled as a value by a person, so there is nothing to put
+  into Secrets Manager or `pass`. Revoked at the provider, or renewed as
+  the catalog says ([ADR 0038](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0038-claude-code-jobs-and-remote-control-on-k3s.md)).
 
 ## Rotation triggers
 
@@ -64,6 +64,7 @@ only, never by value or location.
 | `vikunja/pass-sticks` | Vikunja API token of `pass-sticks` (dotfiles README, Offline sticks): keeps the "Refresh the offline backup media" task current, tasks only, no delete | `0400` file on the laptop | Scheduled, 90 days | k3s-apps' `scripts/rotate-vikunja-api-token.sh sticks` (replaces the file and the old token) |
 | `tickbook/claude-laptop` | tickbook API token for Claude Code on the laptop (ADR 0040), per-user scopes, no delete or settings tools | `claude-pass` | Scheduled, 90 days | Regenerate in tickbook's settings with a 90-day expiry, `claude-pass insert -f tickbook/claude-laptop`, then `/mcp` reconnect in Claude Code |
 | Claude Code Remote Control login | Full Claude account login (`claude auth login`), not inference-only | Workload volume: the Remote Control Deployment's PVC | Scheduled, 28 days (`pvc:claude-code-remote-login`), on suspicion | Log out the session in the claude.ai account settings or delete the PVC; log in again with `kubectl exec -it` ([k3s-apps' `argocd/claude-code/README.md`](https://github.com/KandlerLi/k3s-apps/blob/main/argocd/claude-code/README.md)) |
+| Robot vacuum command key | Key the vendor cloud issues when the robot registers; encrypts commands to this one robot | Workload volume: `robot-proxy`'s PVC, a `0600` file ([ADR 0043](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0043-robot-vacuum-proxy-on-k3s.md)) | On suspicion | Restart the robot: it registers again and `robot-proxy` stores the new key |
 
 ## Offline recovery drill
 
