@@ -12,11 +12,9 @@ container -- a single `for_each` resource, not a per-secret module. Migrated her
 and Stalwart's SES relay (`stalwart-ses-smtp`, also through ESO, in
 `apps`) and Authelia's notifier (same SES identity, reused for
 password-reset emails rather than provisioning a second one;
-`authelia-config` in `auth`), all three through ESO since 2026-11-15. [`home-infra`](https://github.com/KandlerLi/home-infra)'s Ansible
-(`ansible/playbooks/site.yml`'s `pre_tasks`) reads only
-`monitoring_ntfy_topic`, for the ntfy relay on the homeserver; it stopped
-reading the SES keys on 2026-12-04 (home-infra#193), since only k3s sends
-email. Rotating an SES key therefore needs no `site.yml` re-run.
+`authelia-config` in `auth`), all three through ESO since 2026-11-15. `monitoring_ntfy_topic` is read
+by Alertmanager and by [`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap)'s Terraform, for the
+platform Argo CD's notifications (local apply after a change).
 
 ## Keys
 

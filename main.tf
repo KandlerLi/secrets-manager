@@ -24,10 +24,9 @@ locals {
     "home-infra/github-runner"    = "GitHub App credentials for every repo's self-hosted GitHub Actions runner (KandlerLi/k3s-bootstrap's own modules/github_runner)"
     "home-infra/grafana"          = "Grafana's own Authelia OIDC client secret (plaintext half of the pair)"
     "home-infra/ingress"          = "The ACME DNS-01 Route53 IAM keypair (dyndns's own traefik-acme-dns01 user)"
-    "home-infra/monitoring"       = "Alertmanager/Authelia's shared SES SMTP identity and the ntfy relay topic"
+    "home-infra/monitoring"       = "Alertmanager/Authelia's shared SES SMTP identity and the ntfy topic"
     "home-infra/nextcloud"        = "Nextcloud's own Authelia OIDC client secret (plaintext half of the pair; Nextcloud on k3s, ADR 0033)"
     "home-infra/nextcloud-backup" = "Password of the homeserver's restic repository for Nextcloud's files (ADR 0033; consumed by KandlerLi/home-infra's Ansible only)"
-    "home-infra/prometheus"       = "Tokens the homeserver's Prometheus and GitHub runner exporter read with (consumed by KandlerLi/home-infra's Ansible only)"
 
     "k3s-apps/bulwark"     = "Bulwark webmail's own Authelia OIDC client secret (plaintext half of the pair)"
     "k3s-apps/claude-code" = "Claude Code's setup-token (inference-only), the claude-jobs Nextcloud app password, its Vikunja API tokens and the property search job's mailbox password, criteria and recipient (ADR 0038)"
