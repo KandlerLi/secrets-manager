@@ -21,7 +21,6 @@ locals {
     "home-infra/argocd"           = "The Argo CD instances' Authelia OIDC client secrets, plaintext halves of the pairs (KandlerLi/k3s-bootstrap's argocd.tf, argocd_platform.tf)"
     "home-infra/authelia"         = "Authelia's own session/storage/OIDC secrets (KandlerLi/k3s-apps' modules/authelia)"
     "home-infra/blocky"           = "Blocky's own Postgres query-log password (also read by Grafana's datasource config)"
-    "home-infra/github-runner"    = "GitHub App credentials for every repo's self-hosted GitHub Actions runner (KandlerLi/k3s-bootstrap's own modules/github_runner)"
     "home-infra/grafana"          = "Grafana's own Authelia OIDC client secret (plaintext half of the pair)"
     "home-infra/ingress"          = "The ACME DNS-01 Route53 IAM keypair (dyndns's own traefik-acme-dns01 user)"
     "home-infra/monitoring"       = "Alertmanager/Authelia's shared SES SMTP identity and the ntfy topic"
@@ -79,10 +78,6 @@ moved {
 moved {
   from = module.home_infra_nextcloud.aws_secretsmanager_secret.this
   to   = aws_secretsmanager_secret.this["home-infra/nextcloud"]
-}
-moved {
-  from = module.home_infra_github_runner.aws_secretsmanager_secret.this
-  to   = aws_secretsmanager_secret.this["home-infra/github-runner"]
 }
 moved {
   from = module.dyndns_fritzbox.aws_secretsmanager_secret.this

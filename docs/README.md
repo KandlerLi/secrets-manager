@@ -92,9 +92,7 @@ every container is a statement in
 [`terraform-state/operator.tf`](https://github.com/KandlerLi/terraform-state/blob/main/operator.tf)'s `terraform-operator` policy,
 next to the rest of `julian`'s operator permissions — it did **not**
 move here with the containers. Every container is covered there by a
-wildcard ARN string (`...:secret:<name>-*`), and so is
-`k3s_bootstrap_local.tf`'s `ReadGithubRunnerSecret` statement for
-`home-infra/github-runner`.
+wildcard ARN string (`...:secret:<name>-*`).
 
 Consumers ([`k3s-apps/secrets.tf`](https://github.com/KandlerLi/k3s-apps/blob/main/secrets.tf), [`k3s-bootstrap/secrets.tf`](https://github.com/KandlerLi/k3s-bootstrap/blob/main/secrets.tf),
 [`home-infra`](https://github.com/KandlerLi/home-infra)'s Ansible) and the

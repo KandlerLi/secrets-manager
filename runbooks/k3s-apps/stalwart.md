@@ -49,8 +49,8 @@ rm -f "$T"; unset apikey resp token
 The merge keeps `ses_smtp_username` (below); never write this group
 from scratch.
 
-To **rotate**: repeat (a new key), confirm stalwart-config's CI still
-plans cleanly, then destroy the old key with `x:ApiKey/set` and
+To **rotate**: repeat (a new key), confirm that stalwart-config's
+`scripts/roll-out.sh plan` still shows no changes, then destroy the old key with `x:ApiKey/set` and
 `{"destroy":["<old id>"]}`. Stalwart shows a key's secret exactly once,
 at creation.
 

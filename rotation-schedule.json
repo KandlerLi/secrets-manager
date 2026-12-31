@@ -65,13 +65,6 @@
       "rotate_every_days": 365
     },
     {
-      "id": "home-infra/github-runner",
-      "description": "Category F (updated 2026-09-16 from a fine-grained PAT to GitHub App credentials -- app_id/app_private_key). No platform-enforced expiry on the App's own private key; self-imposed hygiene interval.",
-      "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/home-infra/github-runner.md",
-      "last_rotated": "2026-09-16",
-      "rotate_every_days": 365
-    },
-    {
       "id": "home-infra/ingress:k3s_ingress_acme_dns01_key",
       "description": "Category A variant. The ACME DNS-01 Route53 IAM keypair -- itself Terraform-managed (aws_iam_access_key.acme_dns01 in KandlerLi/dyndns), rotate with terraform apply -replace, not a raw aws iam create-access-key.",
       "runbook_url": "https://github.com/KandlerLi/secrets-manager/blob/main/runbooks/home-infra/ingress.md",
