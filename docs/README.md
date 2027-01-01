@@ -9,17 +9,13 @@ anywhere here.
 
 Bootstrap-category by origin (created by the same SOPS-to-Secrets-Manager
 cutover as [`terraform-state`](https://github.com/KandlerLi/terraform-state)/[`k3s-bootstrap`](https://github.com/KandlerLi/k3s-bootstrap)), but
-**CI-applied since 2026-09-13**, unlike those two — it doesn't share
-their self-escalation risk. It never touches IAM at all; `julian`'s own
+applied locally like those two since 2027-01 (CI-applied from 2026-09-13
+until then, see "Apply model"). It never touches IAM at all; `julian`'s own
 read/write grant on every secret lives entirely in
 [`terraform-state/operator.tf`](https://github.com/KandlerLi/terraform-state/blob/main/operator.tf), deliberately kept out of this
 repo (see "IAM grants live in terraform-state, not here" below). It only
-ever creates empty `aws_secretsmanager_secret` containers — no
-`GetSecretValue`/`PutSecretValue`/`DeleteSecret` anywhere in its
-Terraform. Its own CI role ([`repo-infra/aws_policies.tf`](https://github.com/KandlerLi/repo-infra/blob/main/aws_policies.tf)) is
-scoped to exactly `CreateSecret`/`DescribeSecret` on the name prefixes
-it already manages — a compromised run can create a bogus empty
-container at worst, never read or write an actual secret value.
+ever creates empty `aws_secretsmanager_secret` containers and parameters
+holding a placeholder (see "Parameter Store").
 
 ## Why a separate root
 
@@ -65,25 +61,57 @@ region: eu-central-1
 
 ## Apply model
 
-**CI-applied on merge, same as [`k3s-apps`](https://github.com/KandlerLi/k3s-apps)** — PR review is the
-gate, `.github/workflows/apply.yml` runs `terraform apply` via this
-repo's own dedicated OIDC role (`secrets-manager-github-actions`,
-[`repo-infra/aws_policies.tf`](https://github.com/KandlerLi/repo-infra/blob/main/aws_policies.tf)). No `scripts/roll-out.sh` any
-more — retired 2026-09-13 once CI took over the routine path, the same
-way no such script ever existed for `k3s-apps` once its own CI landed
-(this workspace's convention is not to keep a maintained local-apply
-script around once CI covers the same ground, matching how
-[`dyndns`](https://github.com/KandlerLi/dyndns)'s own `protect-repository.sh` was deleted outright rather
-than kept as a documented exception). A genuine emergency can still
-fall back to plain local `terraform init/plan/apply` as root — just not
-a routine, scripted path.
+**Applied locally only**, as `julian`, since 2027-01
+([ADR 0044](https://github.com/KandlerLi/home-infra-docs/blob/main/docs/adr/0044-secrets-in-ssm-parameter-store.md)).
+A merge changes nothing in AWS:
 
-`julian`'s own operator policy is still deliberately scoped to
-`repo-infra/*` state only and cannot touch this root's state (ADR
-0018's self-escalation guarantee) — that constraint is about `julian`
-specifically, not about CI existing. This root's own CI role is a
-separate, narrowly-scoped identity with no relationship to `julian`'s
-own permissions at all.
+```bash
+aws login
+git checkout main && git pull --ff-only
+terraform init
+terraform apply
+```
+
+The AWS provider decrypts every parameter on every refresh. A CI role that
+plans here, also for pull requests, could therefore read every secret. CI
+checks only formatting and syntax and has no AWS access.
+
+`julian`'s access to this root's state, which holds no values, is in
+[`terraform-state/operator.tf`](https://github.com/KandlerLi/terraform-state/blob/main/operator.tf).
+
+## Parameter Store
+
+Groups move from Secrets Manager to SSM Parameter Store one at a time (ADR
+0044). Each value of a moved group is one `SecureString` parameter in
+`local.parameters`. Terraform only creates it, with a placeholder:
+
+- `value_wo` keeps the value out of the state.
+- `ignore_changes = all` keeps Terraform from writing to it ever again. With
+  `value_wo` the provider sends an empty value whenever it updates anything
+  else, such as the description. So a changed description here doesn't reach
+  AWS.
+
+Write a value through stdin, without a trailing newline:
+
+```bash
+printf '%s' "$value" | aws ssm put-parameter --region eu-central-1 \
+  --name /k3s-apps/bulwark/session-secret --type SecureString --overwrite \
+  --value file:///dev/stdin
+```
+
+The last 100 versions stay readable (`get-parameter-history`). A deleted
+parameter can't be restored.
+
+### Moving a group to Parameter Store
+
+1. Read grants in `terraform-state` (`local.k3s_eso_parameter_groups`), next to
+   the old ones.
+2. The parameters in `local.parameters` here, then `terraform apply`.
+3. Per value: `scripts/copy-to-parameter-store.sh <secret-id> <key> <parameter>`.
+   It prints no value and compares both copies. Don't rotate the group until
+   its consumers have switched.
+4. Switch the consumers and the rotation script, then check the app.
+5. After a week, remove the old grants, then the secret.
 
 ## IAM grants live in `terraform-state`, not here
 
@@ -101,8 +129,8 @@ name / ARN-pattern string**, never by Terraform resource reference — they
 needed **zero changes** when secrets migrated here.
 
 A third location, distinct from both of the above: **this repo's own**
-CI role's grant (`CreateSecret`/`DescribeSecret`, not `GetSecretValue`/
-`PutSecretValue`) also lives in [`repo-infra/aws_policies.tf`](https://github.com/KandlerLi/repo-infra/blob/main/aws_policies.tf), not
+CI role's grant (`CreateSecret`/`DescribeSecret`, unused since the move to
+local applies, never `GetSecretValue`/`PutSecretValue`) also lives in [`repo-infra/aws_policies.tf`](https://github.com/KandlerLi/repo-infra/blob/main/aws_policies.tf), not
 here — same convention every other repo's CI permissions already
 follow.
 

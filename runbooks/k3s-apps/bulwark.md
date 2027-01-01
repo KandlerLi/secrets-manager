@@ -1,9 +1,8 @@
 # Secret: `k3s-apps/bulwark`
 
-**Terraform resource**:
-`aws_secretsmanager_secret.this["k3s-apps/bulwark"]`, defined in the root
-`main.tf` ([`secrets-manager`](https://github.com/KandlerLi/secrets-manager)) alongside every other secret's own
-container -- a single `for_each` resource, not a per-secret module. A genuinely new secret, not a migration.
+**Lives in Parameter Store** (ADR 0044, the pilot): the two parameters below,
+defined in `local.parameters` in the root `main.tf`. The old Secrets Manager
+group `k3s-apps/bulwark` stays unchanged until it is removed; don't write to it.
 
 **Consumed by**: the External Secrets Operator in the `apps` namespace
 (role `k3s-eso-apps`, ADR 0032), through [`k3s-apps`](https://github.com/KandlerLi/k3s-apps)'
@@ -14,7 +13,7 @@ Kubernetes Secrets within an hour, or at once with
 
 ## Keys
 
-### `authelia_oidc_bulwark_client_secret`
+### `/k3s-apps/bulwark/oidc-client-secret`
 Plaintext half of Bulwark's OIDC client
 secret pair -- Authelia holds the matching hash (`home-infra/authelia`'s
 `authelia_oidc_bulwark_client_secret_hash`). Never rotate this alone.
@@ -28,28 +27,19 @@ side; then force-sync `bulwark-oidc` (above) so Bulwark follows at once. Verify 
 be checked automatically): sign out, "Sign in with Authelia" must reach
 a real login/consent screen and land back in Bulwark authenticated.
 
-### `bulwark_session_secret`
+### `/k3s-apps/bulwark/session-secret`
 Signs Bulwark's session cookies (`SESSION_SECRET`). Until 2026-11-14 a
 `random_id` in `k3s-apps`' Terraform state; copied here unchanged so no
 session was lost.
 
-**Rotation**: write a new value (`openssl rand -base64 32`) merged into the
-group's JSON, then force-sync `bulwark-session` (above). Every Bulwark
+**Rotation**: write a new value, then force-sync `bulwark-session` (above). Every Bulwark
 session ends; nothing else depends on it.
 
-## Bootstrapping the first value
-
-This container starts empty. Generate the first plaintext/hash pair the
-same way as a rotation (see above), then seed it directly:
-
 ```bash
-aws secretsmanager put-secret-value --secret-id k3s-apps/bulwark \
-  --secret-string '{"authelia_oidc_bulwark_client_secret":"<plaintext>"}'
+openssl rand -base64 32 | tr -d '\n' | aws ssm put-parameter --region eu-central-1 \
+  --name /k3s-apps/bulwark/session-secret --type SecureString --overwrite \
+  --value file:///dev/stdin
 ```
-
-`home-infra/authelia`'s own `authelia_oidc_bulwark_client_secret_hash`
-key needs seeding the same way, merged into that group's existing JSON
-(never overwrite the whole blob -- see `home-infra/authelia.md`).
 
 ## Automated rotation
 

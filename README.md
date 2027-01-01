@@ -1,8 +1,8 @@
 # Secrets Manager
 
-Terraform for the AWS Secrets Manager containers used across this
-infrastructure. It only ever creates empty containers: values are set
-out-of-band and never appear in this repository. Procedures for individual
+Terraform for the AWS Secrets Manager containers and SSM parameters that hold
+this infrastructure's secrets. It only creates empty containers and
+placeholders: values are set out-of-band and never appear in this repository. Procedures for individual
 secrets are in `runbooks/`.
 
 ## Documentation
