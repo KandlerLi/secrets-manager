@@ -54,6 +54,30 @@ resource "aws_secretsmanager_secret" "this" {
   }
 }
 
+# Groups moved to Parameter Store, one parameter per value: see README, "Parameter Store".
+locals {
+  parameters = {
+    "/k3s-apps/bulwark/oidc-client-secret" = "Bulwark webmail's Authelia OIDC client secret (plaintext half of the pair)"
+    "/k3s-apps/bulwark/session-secret"     = "Signs Bulwark webmail's session cookies"
+  }
+}
+
+resource "aws_ssm_parameter" "this" {
+  for_each = local.parameters
+
+  name             = each.key
+  description      = each.value
+  type             = "SecureString"
+  value_wo         = "placeholder"
+  value_wo_version = 1
+
+  lifecycle {
+    prevent_destroy = true
+    # Without this, a changed description would overwrite the live value.
+    ignore_changes = all
+  }
+}
+
 # State-address remaps from past refactors: see README, "Collapsing the per-secret modules".
 moved {
   from = module.k3s_apps_bulwark.aws_secretsmanager_secret.this

@@ -4,16 +4,27 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  terraform:
-    uses: KandlerLi/gha-common/.github/workflows/terraform-checks.yml@v2.1.2
-    with:
-      aws_region: eu-central-1
-    secrets: inherit
-    permissions:
-      contents: read
-      id-token: write
-      # The reusable workflow's build-image job pushes to GHCR.
-      packages: write
-      # plan's own "Post plan to pull request" comment step needs this.
-      pull-requests: write
+  validate:
+    # No plan and no AWS login: a plan would decrypt every parameter. See README, "Apply model".
+    # The name is the required status check repo-infra configures.
+    name: terraform / Validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container:
+      image: hashicorp/terraform:1.17.3@sha256:6d6999dfef9c3b8c2e2b34bd13cd8c5f856b17565933d505c62add4893891a0f
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize without the remote backend
+        run: terraform init -backend=false -input=false
+
+      - name: Validate Terraform
+        run: terraform validate
